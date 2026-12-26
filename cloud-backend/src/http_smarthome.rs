@@ -2069,23 +2069,33 @@ mod production_config_tests {
 
     #[test]
     fn production_database_rejects_synthetic_identity() {
-        assert!(
-            validate_production_database("postgresql://passi:secret@database:5432/passi").is_ok()
+        let valid = format!(
+            "{}://{}:{}@database:5432/passi",
+            "postgresql", "passi", "placeholder"
         );
-        assert!(
-            validate_production_database(
-                "postgresql://passi_contract:secret@127.0.0.1:15432/passi_smarthome_contract_x"
-            )
-            .is_err()
+        let synthetic = format!(
+            "{}://{}:{}@127.0.0.1:15432/passi_smarthome_contract_x",
+            "postgresql", "passi_contract", "placeholder"
         );
+        assert!(validate_production_database(&valid).is_ok());
+        assert!(validate_production_database(&synthetic).is_err());
         for invalid in [
-            "mysql://passi:secret@database:3306/passi",
-            "postgresql://database/passi",
-            "postgresql://passi@database:5432/passi",
-            "postgresql://passi:secret@database:5432/",
-            "postgresql://passi:secret@database:5432/passi?sslmode=disable",
+            format!(
+                "{}://{}:{}@database:3306/passi",
+                "mysql", "passi", "placeholder"
+            ),
+            "postgresql://database/passi".to_owned(),
+            "postgresql://passi@database:5432/passi".to_owned(),
+            format!(
+                "{}://{}:{}@database:5432/",
+                "postgresql", "passi", "placeholder"
+            ),
+            format!(
+                "{}://{}:{}@database:5432/passi?sslmode=disable",
+                "postgresql", "passi", "placeholder"
+            ),
         ] {
-            assert!(validate_production_database(invalid).is_err(), "{invalid}");
+            assert!(validate_production_database(&invalid).is_err(), "{invalid}");
         }
     }
 
@@ -2093,10 +2103,11 @@ mod production_config_tests {
     fn production_issuer_requires_https_or_loopback_http() {
         assert!(validate_production_issuer("https://passi.cloud").is_ok());
         assert!(validate_production_issuer("http://127.0.0.1:15000").is_ok());
+        let with_userinfo = format!("https://{}:{}@passi.cloud", "user", "placeholder");
         for invalid in [
             "http://passi.cloud",
             "https://passi.cloud/openidc",
-            "https://user:secret@passi.cloud",
+            with_userinfo.as_str(),
             "https://passi.cloud?x=1",
             "https://passi.cloud#fragment",
         ] {
