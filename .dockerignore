@@ -1,0 +1,7 @@
+.git
+android
+server
+web
+**/node_modules
+**/target
+cloud-web/dist

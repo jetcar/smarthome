@@ -1,0 +1,55 @@
+[package]
+name = "smarthome-rust"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "smarthome_rust"
+path = "src/lib.rs"
+
+[[bin]]
+name = "smarthome-rust"
+path = "src/main.rs"
+
+[dependencies]
+aes = "0.8"
+axum = "0.8.9"
+base64 = "0.23.1"
+cbc = { version = "0.1", features = ["alloc", "block-padding"] }
+chrono = "0.4"
+chrono-tz = "0.10.4"
+futures-util = { version = "0.3", features = ["sink"] }
+getrandom = { version = "0.4", features = ["sys_rng"] }
+hmac = "0.13.0"
+percent-encoding = "2.3.2"
+reqwest = { version = "=0.12.28", default-features = false, features = ["rustls-tls", "json"] }
+roxmltree = "0.21.2"
+rsa = { version = "0.10.0", features = ["getrandom", "std", "pkcs1v15"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order", "raw_value"] }
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+subtle = "2.6.1"
+tokio = { version = "1", features = ["fs", "macros", "rt-multi-thread", "net", "signal", "time", "sync"] }
+tokio-postgres = { version = "0.7.18", features = ["with-chrono-0_4", "with-uuid-1"] }
+tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring", "tls12"] }
+tower = { version = "0.5", features = ["util"] }
+url = "2.5.9"
+uuid = { version = "1", features = ["v4", "serde"] }
+webpki-roots = "1.0.12"
+x509-cert = "0.2.5"
+
+[lints.rust]
+unsafe_code = "forbid"
+deprecated = "allow"
+dead_code = "allow"
+unused_mut = "allow"
+
+[lints.clippy]
+items_after_test_module = "allow"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
