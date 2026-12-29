@@ -53,6 +53,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     }
 
     app = with_smarthome_static(app)?;
+    app = smarthome_rust::telemetry_shipper::with_telemetry_layer(app, "smarthome", false);
 
     if let (Some(tls_addr), Some((cert, key))) = (state.tls_address(), state.tls_material()) {
         let tls_listener = if tls_addr.ip().is_loopback() {

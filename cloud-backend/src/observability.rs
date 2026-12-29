@@ -2,6 +2,7 @@
 use std::future::Future;
 
 pub fn event(name: &str, fields: serde_json::Value) {
+    crate::telemetry_shipper::record_event(Some("smarthome"), name, None);
     eprintln!(
         "{}",
         serde_json::json!({

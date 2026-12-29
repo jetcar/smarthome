@@ -5,6 +5,7 @@ import { localeOptions, setLocale } from '../i18n'
 
 const { locale, t } = useI18n()
 const isLoggedIn = ref(false)
+const isAdmin = ref(false)
 const userEmail = ref<string | null>(null)
 const loggingOut = ref(false)
 const mobileOpen = ref(false)
@@ -18,6 +19,12 @@ const loginUrl = '/login?returnUrl=%2Fsmart-home'
 
 async function loadSession() {
   try {
+    fetch('/api/analytics/session', { cache: 'no-store', credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && d.isAdmin === true) isAdmin.value = true
+      })
+      .catch(() => {})
     const res = await fetch('/api/smarthome/session', { cache: 'no-store', credentials: 'same-origin' })
     if (res.ok) {
       const data = await res.json() as { authenticated?: boolean; email?: string | null }
@@ -60,6 +67,18 @@ async function logout() {
 
 onMounted(() => {
   void loadSession()
+  try {
+    if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+      const payload = JSON.stringify({
+        app: 'smarthome',
+        path: window.location.pathname || '/smart-home',
+        referrer: document.referrer || null,
+      })
+      navigator.sendBeacon('/api/analytics/collect', new Blob([payload], { type: 'application/json' }))
+    }
+  } catch {
+    // ignore beacon errors
+  }
 })
 </script>
 
@@ -87,6 +106,10 @@ onMounted(() => {
           <a href="/webmail" class="passi-eco-link">
             <i class="bi bi-envelope-at" aria-hidden="true"></i>
             <span>{{ t('header.mail') }}</span>
+          </a>
+          <a v-if="isAdmin" href="/analytics" class="passi-eco-link">
+            <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
+            <span>Analytics</span>
           </a>
         </nav>
       </div>

@@ -12,6 +12,7 @@ pub mod os_rng;
 pub mod pg_pool;
 pub mod signing_keys;
 pub mod smarthome_schedules;
+pub mod telemetry_shipper;
 pub mod transport_tls;
 
 pub use bff::{SmartHomeBffState, with_smarthome_bff};
