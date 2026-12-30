@@ -74,6 +74,29 @@ function reportFailure(reason: unknown) {
     enrollment.value = null
     receipts.value = []
     scheduleDrafts.value.clear()
+    if (reason.status === 401) {
+      let alreadyTried = false
+      try {
+        alreadyTried = sessionStorage.getItem('passi_web_sso_tried') === '1'
+      } catch {
+        alreadyTried = false
+      }
+      if (!alreadyTried) {
+        fetch('/openidc/api/sso-status', { cache: 'no-store', credentials: 'include' })
+          .then(res => (res.ok ? res.json() : null))
+          .then((sso) => {
+            if (sso?.authenticated === true) {
+              try {
+                sessionStorage.setItem('passi_web_sso_tried', '1')
+              } catch {
+                // ignore storage errors
+              }
+              window.location.assign('/login?returnUrl=%2Fsmart-home')
+            }
+          })
+          .catch(() => {})
+      }
+    }
     return
   }
   error.value = reason instanceof RequestError && reason.status === 409
